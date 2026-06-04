@@ -1,0 +1,263 @@
+{\rtf1\ansi\ansicpg1252\deff0\nouicompat\deflang1033
+{\fonttbl{\f0\fnil\fcharset0 Calibri;}{\f1\fnil\fcharset0 Consolas;}}
+{\colortbl ;\red0\green0\blue0;\red50\green50\blue50;\red220\green0\blue0;\red0\green110\blue50;\red30\green80\blue160;}
+{\*\generator FB AI Agent Plan;}
+\viewkind4\uc1
+\pard\sa200\sl276\slmult1\qc\f0\fs44\b Facebook AI Agent SaaS\par
+\fs28 Operational Cost Breakdown\par
+\fs20\b0 Full P&L planning document\par
+\pard\sa200\sl276\slmult1\par
+\pard\sa100\sl240\slmult1\fs22
+
+This document breaks down every operational cost line for running the FB AI Agent SaaS in production. Use it for pricing, fundraising conversations, runway planning, or sanity-checking margin.\par
+\par
+\par
+
+{\b\fs28 1. Variable cost per customer per month}\par
+\par
+These scale linearly with customer count. Tier refers to the client's engagement intensity setting (Conservative / Balanced / Aggressive).\par
+\par
+
+{\b\fs24 LLM (Claude Sonnet 4.6 or OpenAI)}\par
+\bullet\tab Conservative tier: {\b $2.70/mo}\par
+\bullet\tab Balanced tier: {\b $6.75/mo}\par
+\bullet\tab Aggressive tier: {\b $13.50/mo}\par
+\bullet\tab Covers: drafts + voice-mismatch + Topic Guardrail + Warm-Path Suggester + Conversation Quality Engine\par
+\bullet\tab ~400K input + ~100K output tokens/customer/month at Conservative tier; scales linearly with action volume\par
+\par
+
+{\b\fs24 Residential proxy (sticky IP)}\par
+\bullet\tab All tiers: {\b $10.00/mo}\par
+\bullet\tab Provider options: Bright Data / Smartproxy / IPRoyal\par
+\bullet\tab One sticky residential IP per client account; fixed per period regardless of activity\par
+\par
+
+{\b\fs24 Browser runtime (Browserless Docker, amortized)}\par
+\bullet\tab Conservative: {\b $1.33/mo} | Balanced: {\b $1.50/mo} | Aggressive: {\b $2.00/mo}\par
+\bullet\tab Self-hosted; a $40/mo VM (4 vCPU / 8GB) handles ~20-30 concurrent active sessions\par
+\bullet\tab Per-customer cost amortized across the shared fleet\par
+\par
+
+{\b\fs24 CAPTCHA solver (2Captcha or Anti-Captcha)}\par
+\bullet\tab Conservative: {\b $0.05/mo} | Balanced: {\b $0.10/mo} | Aggressive: {\b $0.20/mo}\par
+\bullet\tab ~$0.001-0.003 per reCAPTCHA solve\par
+\bullet\tab ~2-10 solves/customer/mo at Conservative tier\par
+\par
+
+{\b\fs24 Postgres storage (per-customer slice)}\par
+\bullet\tab Conservative: {\b $1.00/mo} | Balanced: {\b $1.50/mo} | Aggressive: {\b $2.00/mo}\par
+\bullet\tab Voice samples + conversation transcripts + audit logs + workflow state\par
+\bullet\tab ~50-200MB per customer\par
+\par
+
+{\b\fs24 Email / notifications (Postmark)}\par
+\bullet\tab Conservative: {\b $0.10/mo} | Balanced: {\b $0.15/mo} | Aggressive: {\b $0.20/mo}\par
+\bullet\tab ~50-100 transactional emails/customer/month\par
+\par
+
+{\b\fs24 Voice model / vector store}\par
+\bullet\tab Conservative: {\b $0.20/mo} | Balanced: {\b $0.25/mo} | Aggressive: {\b $0.30/mo}\par
+\bullet\tab Self-hosted Qdrant or similar; mostly compute cost\par
+\par
+
+{\b\fs24 Monitoring / logging}\par
+\bullet\tab Conservative: {\b $0.75/mo} | Balanced: {\b $0.80/mo} | Aggressive: {\b $1.00/mo}\par
+\bullet\tab Datadog / BetterStack per-customer slice\par
+\par
+
+\cf5{\b\fs26 Total variable per customer / month:}\cf1\par
+\bullet\tab {\b Conservative tier: ~$16.13/mo}\par
+\bullet\tab {\b Balanced tier: ~$21.05/mo}\par
+\bullet\tab {\b Aggressive tier: ~$29.20/mo}\par
+\par
+{\b Insight:} the dominant cost is the residential proxy ($10) \endash  62% of variable cost at Conservative tier.\par
+\par
+\par
+
+{\b\fs28 2. Fixed monthly costs (overhead)}\par
+\par
+These don't scale per customer until you grow much larger.\par
+\par
+
+\bullet\tab {\b Application servers (NestJS + Python WAT):} $200 \endash  2x NestJS + 2x Python WAT + load balancer (DO App Platform / AWS ECS)\par
+\bullet\tab {\b Managed Postgres:} $60-100 \endash  DO Managed DB 2GB / Supabase Pro / small RDS\par
+\bullet\tab {\b Managed Redis:} $15-30 \endash  DO Managed Redis 1GB or Upstash pay-per-use\par
+\bullet\tab {\b Browserless Docker hosts (base):} $40 \endash  First VM handles ~20-30 customers; +1 VM per ~20 added\par
+\bullet\tab {\b GHL Agency Pro plan:} $497 \endash  Required for unlimited sub-accounts. Or start with Agency Starter at $297 and upgrade later\par
+\bullet\tab {\b Auth (Clerk):} $0 free tier up to 10K MAU, then $25/mo\par
+\bullet\tab {\b Domain + DNS (Cloudflare):} $2 \endash  $15-20/year domain + Cloudflare free tier\par
+\bullet\tab {\b Email service base (Postmark):} $15 \endash  Plan covers transactional baseline\par
+\bullet\tab {\b Error tracking (Sentry Team):} $26 (or $0 free tier up to 5K events)\par
+\bullet\tab {\b Monitoring / observability:} $25-50 \endash  BetterStack / Datadog small instance\par
+\bullet\tab {\b CI/CD (GitHub Actions):} $0-20 \endash  Free 2000 min/mo\par
+\bullet\tab {\b Backup storage (B2 / S3):} $5-10 \endash  Offsite DB backups\par
+\bullet\tab {\b Image CDN / static assets:} $5-15 \endash  Cloudflare R2 / S3\par
+\bullet\tab {\b Policy Intelligence AI (operator-side):} $10-20 \endash  Weekly Meta Transparency Center diff summarization\par
+\bullet\tab {\b E&O / Cyber liability insurance:} $50-200 \endash  Errors & Omissions; varies by carrier and revenue\par
+\bullet\tab {\b Customer support tools:} $0-75 \endash  Email-only initially; Crisp/Plain later\par
+\bullet\tab {\b Legal counsel retainer (amortized):} $200-400 \endash  $3-8K initial TOS + ~$1K/year reviews\par
+\par
+\cf5{\b\fs26 Total fixed cost per month (starting):} {\b ~$1,150 \endash  $1,500/mo}\cf1\par
+\bullet\tab Realistic year-1 budget: {\b $1,300/mo}\par
+\par
+\par
+
+{\b\fs28 3. Stripe / payment processing}\par
+\par
+{\b 2.9% + $0.30 per successful charge}\par
+\par
+\bullet\tab At $147/mo plan: {\b $4.56 fees per customer/month}\par
+\bullet\tab At $297/mo plan: {\b $8.91 fees per customer/month}\par
+\bullet\tab At $497/mo plan: {\b $14.71 fees per customer/month}\par
+\bullet\tab Plus ~1-3% chargeback / dispute reserve recommended\par
+\par
+\par
+
+{\b\fs28 4. One-time setup costs (pre-launch)}\par
+\par
+
+{\b\fs24 Lean / DIY path}\par
+\bullet\tab Legal counsel \endash  TOS, Privacy Policy, Liability Waiver: {\b $3,000}\par
+\bullet\tab LLC formation + EIN: {\b $200-500}\par
+\bullet\tab Initial dev work: {\b Your time (~600-1200 hrs)}\par
+\bullet\tab Brand + logo + minimal marketing site: {\b $500}\par
+\bullet\tab Initial Stripe / GHL Marketplace App approval: {\b $0}\par
+\bullet\tab Domain + 1 month hosting setup: {\b $50}\par
+\bullet\tab E&O insurance deposit (annual): {\b $600}\par
+\bullet\tab Initial proxy + service trials: {\b $50}\par
+\bullet\tab Stealth-stack research + tooling: {\b $100}\par
+\par
+\cf5{\b Total lean one-time: ~$4,500-6,000}\cf1 (plus your time)\par
+\par
+
+{\b\fs24 With hired team}\par
+\bullet\tab Legal counsel: {\b $5,000-8,000}\par
+\bullet\tab LLC formation with lawyer: {\b $500-1,000}\par
+\bullet\tab Senior full-stack contractor at $50-150/hr x ~600 hours: {\b $35,000-90,000}\par
+\bullet\tab Or offshore at $30-60/hr x ~800 hours: {\b $24,000-48,000}\par
+\bullet\tab Brand + logo + marketing site (with designer): {\b $2,000-5,000}\par
+\bullet\tab E&O insurance: {\b $1,200-2,400/yr}\par
+\bullet\tab Misc setup: {\b $1,000-2,000}\par
+\par
+\cf5{\b Total with hired team: ~$45,000-110,000}\cf1\par
+\par
+\par
+
+{\b\fs28 5. Unit economics at different customer counts}\par
+\par
+Assumes average $200/month subscription (mix of $147 and $297 plans) and average Conservative+Balanced customer mix (~$18 variable cost per customer).\par
+\par
+
+{\b\fs24 Scenario A \endash  10 customers (early stage)}\par
+\bullet\tab Revenue: {\b $2,000}\par
+\bullet\tab Variable cost (10 x $18): {\b -$180}\par
+\bullet\tab Stripe fees: {\b -$66}\par
+\bullet\tab Fixed costs: {\b -$1,300}\par
+\bullet\tab {\b Net profit: +$454/mo}\par
+\bullet\tab {\b Margin: 23%}\par
+\bullet\tab {\b Break-even point at this pricing: ~7 customers}\par
+\par
+
+{\b\fs24 Scenario B \endash  50 customers}\par
+\bullet\tab Revenue: {\b $10,000}\par
+\bullet\tab Variable cost: {\b -$900}\par
+\bullet\tab Stripe fees: {\b -$330}\par
+\bullet\tab Fixed costs: {\b -$1,400} (mild scaling)\par
+\bullet\tab {\b Net profit: +$7,370/mo}\par
+\bullet\tab {\b Margin: 74%}\par
+\par
+
+{\b\fs24 Scenario C \endash  200 customers}\par
+\bullet\tab Revenue: {\b $40,000}\par
+\bullet\tab Variable cost: {\b -$3,600}\par
+\bullet\tab Stripe fees: {\b -$1,320}\par
+\bullet\tab Fixed costs: {\b -$2,000} (more browser hosts, larger DB)\par
+\bullet\tab {\b Net profit: +$33,080/mo}\par
+\bullet\tab {\b Margin: 83%}\par
+\par
+
+{\b\fs24 Scenario D \endash  1,000 customers}\par
+\bullet\tab Revenue: {\b $200,000}\par
+\bullet\tab Variable cost: {\b -$18,000}\par
+\bullet\tab Stripe fees: {\b -$6,600}\par
+\bullet\tab Fixed costs: {\b -$8,000} (serious infra + DevOps + support hires)\par
+\bullet\tab {\b Net profit before salaries: +$167,400/mo}\par
+\bullet\tab {\b Margin: 84%}\par
+\bullet\tab {\b Note:} at this scale you'll likely need 1-2 customer success + 1 part-time DevOps = ~$15-25K/mo in salaries, dropping margin to ~70%. Still healthy.\par
+\par
+\par
+
+{\b\fs28 6. Pricing recommendations}\par
+\par
+Based on the cost math above. Margins shown are gross (per-customer) before fixed-cost amortization.\par
+\par
+
+{\b\fs24 Starter \endash  $97/month}\par
+\bullet\tab Customer fit: Solo coach / freelancer; Conservative tier only\par
+\bullet\tab Variable cost: ~$16 | Stripe fee: ~$3.11 | {\b Gross margin: $76 (~78%)}\par
+\par
+
+{\b\fs24 Standard \endash  $197/month}\par
+\bullet\tab Customer fit: Small business; Conservative or Balanced tier\par
+\bullet\tab Variable cost: ~$18 | Stripe fee: ~$6.01 | {\b Gross margin: $172 (~87%)}\par
+\par
+
+{\b\fs24 Pro \endash  $397/month}\par
+\bullet\tab Customer fit: Agency owner; multi-tier flexibility; premium support\par
+\bullet\tab Variable cost: ~$23 | Stripe fee: ~$11.81 | {\b Gross margin: $360 (~91%)}\par
+\par
+
+{\b\fs24 Agency \endash  $797/month}\par
+\bullet\tab Customer fit: Manages 5 client accounts; white-label option\par
+\bullet\tab Variable cost: ~$90 (5x base) | Stripe fee: ~$23.41 | {\b Gross margin: $700+ (~88%)}\par
+\par
+\par
+
+{\b\fs28 7. Hidden / ongoing costs to plan for}\par
+\par
+
+\bullet\tab {\b Stealth stack refresh:} $2,000-5,000/year \endash  Quarterly engineering time + tooling updates to stay ahead of Meta detection\par
+\bullet\tab {\b Account replacement / churn from FB bans:} ~10-15% annual churn baked in \endash  Marketing budget must account for this\par
+\bullet\tab {\b Chargebacks / Stripe disputes:} 1-3% of revenue \endash  Stripe handles but reserve cash\par
+\bullet\tab {\b Meta or GHL policy changes:} Variable engineering time \endash  Sometimes painful and unscheduled\par
+\bullet\tab {\b GHL agency plan upgrade thresholds:} $200-500/mo step-up when customer count hits limits\par
+\bullet\tab {\b Customer support time:} Significant before $1K MRR \endash  Your time initially, eventually a hire ($35-50K/yr part-time, $60-90K/yr full-time)\par
+\bullet\tab {\b Trial fraud (stolen cards):} $500-2,000/year \endash  Card-on-file + verification reduces but doesn't eliminate\par
+\bullet\tab {\b Refunds / churn in first month:} 5-10% of new customers \endash  Reserve 10% of new MRR\par
+\par
+\par
+
+{\b\fs28 TL;DR \endash  What You Actually Need to Budget}\par
+\par
+
+{\b\fs24 Pre-launch (one-time)}\par
+\bullet\tab {\b Solo / DIY:} ~$5,000 (legal + LLC + brand + insurance + setup) + your time (~6 months)\par
+\bullet\tab {\b With contractors:} ~$50,000-110,000\par
+\par
+
+{\b\fs24 Monthly burn (year 1, 0-50 customers)}\par
+\bullet\tab ~$1,300-1,500/mo fixed\par
+\bullet\tab + ~$18/customer variable\par
+\bullet\tab + Stripe processing fees\par
+\par
+
+{\b\fs24 Milestones}\par
+\bullet\tab {\b Break-even at $200 avg plan:} ~7 customers\par
+\bullet\tab {\b First profitability milestone (50 customers):} ~$7,370/mo net profit at 74% margin\par
+\bullet\tab {\b Scale milestone (200 customers):} ~$33,080/mo net profit at 83% margin\par
+\bullet\tab {\b Maturity (1,000 customers):} ~$167K/mo net before salaries, ~$140K after support hires\par
+\par
+\par
+
+{\b\fs28 Key Cost-Driver Insights}\par
+\par
+
+\bullet\tab The dominant per-customer variable cost is the residential proxy ($10) \endash  62% of Conservative-tier variable cost. Worth shopping providers carefully.\par
+\bullet\tab The dominant fixed cost is the GHL Agency Pro plan ($497) \endash  this is the biggest line until you have ~20 customers, after which it stops being significant.\par
+\bullet\tab LLM costs scale with action volume but are NOT linear with customer count \endash  Aggressive-tier customers cost ~5x what Conservative customers do in LLM. Pricing tiers should reflect this.\par
+\bullet\tab Margins improve dramatically with scale (23% at 10 customers to 83%+ at 200) because fixed costs stay roughly flat for a long time.\par
+\bullet\tab The business is sustainable at low customer counts and very healthy at moderate scale. Doesn't need VC funding to work.\par
+\par
+\par
+\pard\sa100\qc\cf2\fs18\i Document generated for cost planning. Architectural details in ARCHITECTURE_PLAN.md. Trial-specific economics in section 14 of the architecture plan.\cf1\i0\par
+}

@@ -1,0 +1,217 @@
+{\rtf1\ansi\ansicpg1252\deff0\nouicompat\deflang1033
+{\fonttbl{\f0\fnil\fcharset0 Calibri;}{\f1\fnil\fcharset0 Consolas;}}
+{\colortbl ;\red0\green0\blue0;\red50\green50\blue50;\red220\green0\blue0;\red0\green110\blue50;}
+{\*\generator FB AI Agent Plan;}
+\viewkind4\uc1
+\pard\sa200\sl276\slmult1\qc\f0\fs44\b Facebook AI Agent SaaS\par
+\fs28 Functional Summary\par
+\fs20\b0 Alignment checkpoint document \endash  updated\par
+\pard\sa200\sl276\slmult1\par
+\pard\sa100\sl240\slmult1\fs22
+
+{\b\fs28 What we're building (one sentence)}\par
+\par
+An AI assistant that runs on a client's real Facebook account, learns their authentic professional voice from intentional samples (not scraped history), targets only a curated pool of business-relevant contacts with mutual-friend connections, drafts every action for client approval, adapts in real time to Meta policy updates and account-warning signals, and syncs results into Go High Level \endash  niche-agnostic, conservative by default, with the client always in control.\par
+\par
+\par
+{\b\fs28 End-to-End Customer Journey}\par
+\par
+
+{\b\fs24 Stage 0 \endash  Trial Signup (7 days)}\par
+\bullet\tab Sign up with card on file (no charge during trial)\par
+\bullet\tab Accept TOS + liability waiver\par
+\bullet\tab Trial scope: capped at limited friend requests / drafted messages / engagement actions over 7 days\par
+\bullet\tab GHL panel is mocked during trial (real sub-account provisioned only on conversion)\par
+\par
+
+{\b\fs24 Stage 1 \endash  Onboarding (~20\endash 25 min, one time, 5 parts)}\par
+\bullet\tab Connect Facebook account (browser flow captures session cookies \endash  no password stored)\par
+\bullet\tab Part 1: Fill questionnaire \endash  niche, audience, voice rules, topic boundaries, hard-no list, pitch trigger; choose AI disclosure mode\par
+\bullet\tab Part 2: Source import \endash  1-click ingest of FB Business Page + pick 5\endash 10 timeline posts + paste blog/LinkedIn URLs + opt-in DM threads\par
+\bullet\tab Part 3: Critical-scenario samples \endash  edit 3 AI-drafted starters (cold comment, DM opener, friend-request note)\par
+\bullet\tab Part 4: Engagement pool curation \endash  tag business-relevant friends, add external contacts, tag business groups\par
+\bullet\tab {\b Part 5: Activation confirmation \endash  review summary screen, see first-scheduled-session ETA, click "Activate Agent"}\par
+\bullet\tab Account state transitions: unconnected \emdash  onboarding \emdash  awaiting_activation \emdash  assist_mode (only after the click)\par
+\bullet\tab All 5 workflow types (Lead Discovery, Friend Requests, Engagement, DM Outreach, Lead Qualification) enabled by default at activation\par
+\par
+
+{\b\fs24 Stage 2 \endash  Daily operation in Assist mode (mandatory first 30 days)}\par
+\bullet\tab {\b Agent Status Indicator (always visible in dashboard header):} Active / Idle / Awaiting Approval / Outside Window / Paused / Warning / Restricted\par
+\bullet\tab {\b Workflow Toggle Panel:} client can enable/disable any of the 5 workflow types individually without touching the master kill switch\par
+\bullet\tab AI surfaces warm-path suggestions (mutual friends, business-group members) \emdash  client approves into pool\par
+\bullet\tab AI drafts outreach to pool members in client's voice (matched to scenario)\par
+\bullet\tab Friend-request actions enforce 蠅?1 mutual friend gate (constitutional, not just recommended)\par
+\bullet\tab Drafts queue in the Approval Inbox\par
+\bullet\tab Client reviews / edits / approves\par
+\bullet\tab Approved action executes via Playwright through Browserless at human cadence under client-region IP\par
+\bullet\tab On new scenario types (scheduling, objection), JIT modal asks for 2\endash 3 quick samples first\par
+\bullet\tab Every edit the client makes refines the voice model automatically\par
+\bullet\tab Account Signal Watcher passively monitors for FB warnings during sessions\par
+\bullet\tab Kill switch (one-click pause) always accessible in header; reactivation requires re-acknowledging current settings\par
+\par
+
+{\b\fs24 Stage 3 \endash  Multi-week relationship building (2\endash 4 weeks per prospect)}\par
+\bullet\tab AI progresses through conversation modes: relationship_building \emdash  value_providing \emdash  soft_mention \emdash  sales_pitch\par
+\bullet\tab Mode escalates only on lead-side signals (back-and-forth, prospect asks a question)\par
+\bullet\tab High-stakes actions (first DM, booking, ambiguous responses) always require approval\par
+\par
+
+{\b\fs24 Stage 4 \endash  Mode evolution (after 30 days of high approval rates)}\par
+\bullet\tab Client can opt in to {\b Autopilot} for low-stakes workflows only (engagement reactions, comments)\par
+\bullet\tab High-stakes actions stay on Assist permanently\par
+\bullet\tab Intensity tier slider (Conservative / Balanced / Aggressive) with risk warnings + hard ceiling\par
+\bullet\tab One-click kill switch always available; granular workflow toggles always available\par
+\par
+
+{\b\fs24 Stage 5 \endash  Adaptive Policy + Account Signal Response (continuous)}\par
+\bullet\tab Policy Intelligence Pipeline watches Meta Transparency Center for changes\par
+\bullet\tab New rules \emdash  auto-adapt runtime limits in both modes with 7-day taper (or immediate for emergencies)\par
+\bullet\tab Critical updates surface as full-screen modal at next login with required acknowledgment\par
+\bullet\tab Account warning detected (block, rate-limit, removed post) \emdash  Assist mode asks first; Autopilot auto-reduces 50% for 14 days\par
+\bullet\tab Clustered warnings flip account to manual-only review regardless of mode\par
+\par
+
+{\b\fs24 Stage 6 \endash  GHL handoff}\par
+\bullet\tab Booked leads sync to client's GHL sub-account\par
+\bullet\tab Conversation transcripts pushed to GHL\par
+\bullet\tab Pipeline stages advance on milestones\par
+\bullet\tab GHL takes over for SMS / email / calls (long-tail nurture outside FB)\par
+\par
+\par
+
+{\b\fs28 The Activation Model (how the agent turns on/off)}\par
+\par
+{\b ON:} Explicit click on "Activate Agent" at the end of onboarding (Part 5) transitions state from awaiting_activation \emdash  assist_mode. Logged as ActivationRecord with settings snapshot for audit.\par
+\par
+{\b RUNNING:} Background scheduling via Behavior Mixer during client's natural activity windows. 80/20 organic-to-outreach mix. All drafts queue in Approval Inbox during first 30 days.\par
+\par
+{\b VISIBLE:} Agent Status Indicator pill always shown in dashboard header. Live state: Active / Idle / Awaiting Approval / Outside Window / Paused / Warning / Restricted. Click to expand for next-session ETA + recent activity + pending counts.\par
+\par
+{\b GRANULAR CONTROL:} Workflow Toggle Panel lets client enable/disable each of 5 workflow types independently (Lead Discovery / Friend Requests / Engagement / DM Outreach / Lead Qualification). Changes take effect at next scheduled session (no in-flight disruption).\par
+\par
+{\b OFF:} Kill Switch (one-click, header-always-visible) pauses everything. Reactivation requires re-acknowledging current settings (which may have changed via Adaptive Policy Compliance during pause).\par
+\par
+\par
+
+{\b\fs28 What it WILL do vs WILL NOT do}\par
+\par
+
+{\b\cf4 WILL DO\cf1}\par
+\bullet\tab Operate on client's real account\par
+\bullet\tab Learn voice from client-curated samples (not bulk history)\par
+\bullet\tab Target the curated engagement pool only\par
+\bullet\tab Enforce 蠅?1 mutual friend on friend-request actions\par
+\bullet\tab Wait for explicit client "Activate Agent" click before running\par
+\bullet\tab Show live status pill in dashboard header at all times\par
+\bullet\tab Allow per-workflow on/off without flipping the master kill switch\par
+\bullet\tab Surface warm-path suggestions for client review\par
+\bullet\tab Send 1\endash 3 friend requests per week (default Conservative tier)\par
+\bullet\tab Generate individualized drafts per prospect\par
+\bullet\tab Multi-week relationship before pitch\par
+\bullet\tab Require approval first 30 days\par
+\bullet\tab Block drafts with voice mismatch\par
+\bullet\tab Block drafts that violate topic guardrails (extra-strict for heightened-risk niches)\par
+\bullet\tab Adapt to Meta policy updates automatically with client notification\par
+\bullet\tab Detect FB account warnings and respond (asymmetric Assist vs Autopilot)\par
+\bullet\tab Offer optional AI-disclosure footer or explicit opener per client choice\par
+\bullet\tab Sync everything to GHL\par
+\bullet\tab Show restriction risk warnings at every escalation point\par
+\par
+
+{\b\cf3 WILL NOT DO\cf1}\par
+\bullet\tab Create or manage fake personas\par
+\bullet\tab Scrape full account history for voice modeling\par
+\bullet\tab Auto-target the full friend list\par
+\bullet\tab Auto-activate at end of onboarding without explicit client click\par
+\bullet\tab Run silently without surfacing its current state to the client\par
+\bullet\tab Send friend requests to cold prospects (no mutual friends)\par
+\bullet\tab Add anyone to pool without client approval\par
+\bullet\tab Mass-send (hard-ceiling enforced at runtime)\par
+\bullet\tab Send templated or copy-paste messages\par
+\bullet\tab Cold-DM strangers\par
+\bullet\tab Run autonomously from day one\par
+\bullet\tab Send anything that doesn't sound like the client\par
+\bullet\tab Make claims the client banned (health/finance/legal)\par
+\bullet\tab Hold lead data as the system of record (GHL is)\par
+\bullet\tab Hide the trade-offs or policy changes from the client\par
+\par
+\par
+
+{\b\fs28 Tech Stack (Brief)}\par
+\par
+{\b Frontend:}\tab Next.js + React Flow for the visual builder\par
+{\b Backend:}\tab NestJS API + Postgres with row-level tenant isolation\par
+{\b Automation engine:}\tab Python WAT runtime (Workflows / Agents / Tools)\par
+{\b Bridge:}\tab Redis Streams + HMAC HTTP callback\par
+{\b Browser runtime:}\tab Playwright over CDP \emdash  self-hosted Browserless Docker\par
+{\b CRM integration:}\tab GHL Marketplace App (OAuth v2)\par
+{\b Billing:}\tab Stripe (with card-on-file at trial)\par
+{\b Policy intel:}\tab Hybrid AI-curation + human review of Meta Transparency Center diffs\par
+{\b Deployment:}\tab docker-compose locally; production TBD (DigitalOcean / AWS)\par
+\par
+\par
+
+{\b\fs28 The 18 Non-Negotiable Safety Principles (Runtime-Enforced)}\par
+\par
+1.\tab Real account, never manufactured\par
+2.\tab Cookies only, never passwords\par
+3.\tab Curated voice signals, not bulk history scraping\par
+4.\tab Voice-mismatch detection (source-weighted, blocks below threshold)\par
+5.\tab Account preservation > lead volume (in the SLA)\par
+6.\tab Curated engagement pool, not full graph\par
+7.\tab 80/20 organic-to-outreach behavior mix\par
+8.\tab Multi-week relationship building, not one-shot pitches\par
+9.\tab No bulk operations \emdash  every action individualized\par
+10.\tab Activity windows match client's real rhythm\par
+11.\tab Mobile Playwright + client-region IP\par
+12.\tab Mandatory kill switch + 30-day approval period\par
+13.\tab Per-client topic guardrails (constitutional, generation-time)\par
+14.\tab Tiered intensity with risk warnings + absolute hard ceiling\par
+15.\tab Mandatory 蠅?1 mutual-friend gating on friend requests\par
+16.\tab AI-disclosure posture (client-configurable, off by default)\par
+17.\tab Adaptive Policy Compliance (Policy KB \endash  driven runtime, auto-adapt + notify)\par
+18.\tab Account Signal Watcher (asymmetric Assist asks first / Autopilot auto-reduces)\par
+\par
+\par
+
+{\b\fs28 Trial Economics (7-day free trial)}\par
+\par
+{\b Cost per trial user (whole 7-day window):} $5 \endash  $14 (lean to full features)\par
+\par
+\bullet\tab LLM: $2.00 \endash  $5.00\par
+\bullet\tab Residential proxy: $2.50 \endash  $3.50\par
+\bullet\tab Browser runtime: $0.10 \endash  $0.30\par
+\bullet\tab GHL sub-account: $0 (mocked during trial)\par
+\bullet\tab Infrastructure + email: $0.15 \endash  $0.55\par
+\par
+{\b Per-day equivalent:} $0.71 \endash  $2.00\par
+\par
+{\b Illustrative unit economics:} 100 trials/mo at 15% conversion = ~$53 effective CAC. Healthy.\par
+\par
+\par
+
+{\b\fs28 Risk Posture (3-year horizon)}\par
+\par
+\bullet\tab Per-account FB restriction rate (Assist mode): {\b 5\endash 15%}, skewing upper-end in 2026\par
+\bullet\tab Meta C&D risk to SaaS: {\b 1\endash 4%}\par
+\bullet\tab GHL agency termination risk: {\b <1%}\par
+\bullet\tab Probability SaaS still operating in 3 years: {\b 90\endash 95%}\par
+\par
+Business posture to bias toward upper end: shell LLC, closed-channel distribution, no public scale-boasting, no VC, exit plan from day one (GHL retains durable lead data), quarterly stealth-stack refresh (not annual) in first 18 months due to 2026 Meta enforcement acceleration.\par
+\par
+\par
+
+{\b\fs28 Honest Check \emdash  Are We Still on the Right Path?}\par
+\par
+Based on the journey from the original spec to where we are now:\par
+\par
+\bullet\tab {\b Original goal:} AI agent for FB outreach with GHL integration \emdash  preserved\par
+\bullet\tab {\b Original assumptions challenged honestly:} persona creation (rejected \emdash  real accounts), passive calibration (rejected \emdash  curated signals), full-graph targeting (rejected \emdash  curated pool), static config (rejected \emdash  adaptive policy compliance), implicit activation (rejected \emdash  explicit Activate Agent step)\par
+\bullet\tab {\b Hardening added based on user input:} session cookies not passwords, intensity tiers with warnings, liability waiver, JIT sample collection, Browserless self-hosted Docker, mutual-friend gating, AI disclosure toggle, niche-risk classifier, Policy Intelligence Pipeline, Account Signal Watcher, trial-cost economics, explicit activation + status indicator + workflow toggles\par
+\bullet\tab {\b What's stayed consistent:} AI as assistant not autonomous bot, client-in-control framing, multi-week relationship orientation, GHL as durable asset, account preservation > lead volume\par
+\par
+{\b The plan has gotten more aligned with the original "AI as a real assistant for a real business" framing over time.} Every refinement has been in that direction.\par
+\par
+\par
+\pard\sa100\qc\cf2\fs18\i Document generated for alignment checkpoint. Full architecture detail in ARCHITECTURE_PLAN.md (68.3 KB).\cf1\i0\par
+}
